@@ -6,6 +6,7 @@ from .mobile_compat import (
     MobileNotificationsView, MobileNotificationReadView, MobileLogoutView,
 )
 from .readiness import ReadinessCheckView
+from .reports import ActivityReportsView
 from .views import (
     AdminAuditView, AdminRegistrationApproveView, AdminRegistrationRejectView,
     AdminRegistrationsView, DashboardView, HealthCheckView, LoginView, LogoutView,
@@ -39,6 +40,7 @@ urlpatterns = [
     path("v1/users/", UsersView.as_view(), name="users"),
     path("v1/users/<str:user_id>/", UserDetailView.as_view(), name="user-detail"),
     path("v1/admin/audit/", AdminAuditView.as_view(), name="admin-audit"),
+    path("v1/admin/reports/", ActivityReportsView.as_view(), name="admin-activity-reports"),
     path("v1/dashboard/", DashboardView.as_view(), name="dashboard"),
     path("v1/departments/", NamedResourcesView.as_view(), {"resource": "departments"}, name="departments"),
     path("v1/categories/", NamedResourcesView.as_view(), {"resource": "categories"}, name="categories"),
