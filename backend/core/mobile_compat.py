@@ -390,7 +390,6 @@ class MobileLoginView(APIView):
             raise AuthenticationFailed("Administrator accounts must use the web administrator portal.")
         if user_doc.get("role") not in {"employee", "support"}:
             raise AuthenticationFailed("This account does not have a mobile application role.")
-            raise AuthenticationFailed("This account does not have a mobile application role.")
         expected_role = "employee" if user_doc["role"] == "employee" else "technician"
         if (
             values.get("role") and values["role"] != expected_role
