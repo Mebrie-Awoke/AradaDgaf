@@ -10,6 +10,7 @@ import TicketsPage from "./pages/TicketsPage";
 import UsersPage from "./pages/UsersPage";
 import ResourcesPage from "./pages/ResourcesPage";
 import AuditPage from "./pages/AuditPage";
+import ReportsPage from "./pages/ReportsPage";
 
 export default function App() {
   const { session, checking, token } = useAuth();
@@ -69,6 +70,9 @@ export default function App() {
       break;
     case "audit":
       content = <AuditPage />;
+      break;
+    case "reports":
+      content = <ReportsPage />;
       break;
     default:
       content = <DashboardPage go={setPage} />;
