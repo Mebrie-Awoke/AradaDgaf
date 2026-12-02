@@ -2,13 +2,23 @@ from datetime import datetime, timedelta, timezone
 
 from bson import ObjectId
 from django.utils.dateparse import parse_date
+from rest_framework import status
 from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
 from rest_framework.views import APIView
 from pymongo import DESCENDING
 
 from .db import get_database
 from .permissions import IsAdmin
-from .views import now, success
+from .utils import json_safe
+
+
+def now():
+    return datetime.now(timezone.utc)
+
+
+def success(data):
+    return Response({"success": True, "data": json_safe(data)}, status=status.HTTP_200_OK)
 
 
 class ActivityReportsView(APIView):
