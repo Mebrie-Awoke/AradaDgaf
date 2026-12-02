@@ -1,5 +1,6 @@
 import {
   Activity,
+  FileBarChart,
   Boxes,
   Briefcase,
   ChevronDown,
@@ -25,6 +26,7 @@ const links = [
   { id: "staff", label: "People & access", icon: Users },
   { id: "resources", label: "Departments & categories", icon: Boxes },
   { id: "audit", label: "Audit activity", icon: Activity },
+  { id: "reports", label: "Activity reports", icon: FileBarChart },
 ];
 
 const mobileBottomNavItems = [
