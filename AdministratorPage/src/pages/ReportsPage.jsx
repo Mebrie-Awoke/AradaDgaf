@@ -8,6 +8,24 @@ const monthAgo = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10)
 const dateText = (value) => value ? new Date(value).toLocaleString() : "—";
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 const csvCell = (value) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+const readableError = (error, fallback) => {
+  const status = error?.statusCode;
+  if (!status && (error instanceof TypeError || /fetch|network|load failed/i.test(error?.message || ""))) {
+    return "Unable to connect to the server. Check your internet connection and try again.";
+  }
+  if (status === 400) return error.message || "Some report filters are invalid. Check the selected dates and staff member.";
+  if (status === 401) return "Your session has expired. Sign in again to continue.";
+  if (status === 403) return "You do not have permission to access these reports.";
+  if (status === 404) return "The reports service was not found. The backend may need its latest deployment.";
+  if (status >= 500) return "The server encountered a problem. Please try again in a moment.";
+  return error?.message || fallback;
+};
+const staffListFrom = (response) => {
+  const data = unwrap(response);
+  const list = Array.isArray(data) ? data : data?.results || data?.users || data?.items;
+  if (!Array.isArray(list)) throw new Error("The server returned an unexpected staff list. Refresh and try again.");
+  return list;
+};
 
 export default function ReportsPage() {
   const { token, user } = useAuth();
@@ -18,14 +36,27 @@ export default function ReportsPage() {
   const [staff, setStaff] = useState([]);
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [staffLoading, setStaffLoading] = useState(false);
+  const [staffError, setStaffError] = useState("");
   const [error, setError] = useState("");
 
   const loadStaff = useCallback(async () => {
-    const response = await apiRequest("/v1/users/?role=support&page=1&page_size=100", { token });
-    setStaff(unwrap(response) || []);
+    setStaffLoading(true);
+    setStaffError("");
+    try {
+      const response = await apiRequest("/v1/users/?role=support&page=1&page_size=100", { token });
+      setStaff(staffListFrom(response));
+    } catch (err) {
+      setStaffError(readableError(err, "Unable to load IT personnel."));
+      throw err;
+    } finally {
+      setStaffLoading(false);
+    }
   }, [token]);
 
-  useEffect(() => { loadStaff().catch((err) => setError(err.message || "Unable to load IT personnel.")); }, [loadStaff]);
+  useEffect(() => {
+    loadStaff().catch(() => {});
+  }, [loadStaff]);
 
   const query = useMemo(() => {
     const params = new URLSearchParams({ type });
@@ -36,12 +67,22 @@ export default function ReportsPage() {
   }, [type, staffId, from, to]);
 
   const generate = useCallback(async () => {
+    if (from && to && from > to) {
+      setError("The start date must be on or before the end date.");
+      return;
+    }
+    if (type === "staff" && !staffId) {
+      setError("Select an IT staff member before generating an individual report.");
+      return;
+    }
     setLoading(true); setError(""); setReport(null);
     try {
       const response = await apiRequest("/v1/admin/reports/?" + query, { token });
-      setReport(unwrap(response));
+      const data = unwrap(response);
+      if (!data || typeof data !== "object") throw new Error("The server returned an invalid report. Please try again.");
+      setReport(data);
     } catch (err) {
-      setError(err.message || "Unable to generate this report.");
+      setError(readableError(err, "Unable to generate this report."));
     } finally { setLoading(false); }
   }, [query, token]);
 
@@ -95,21 +136,29 @@ export default function ReportsPage() {
         <p>Review recorded IT work and export clear reports for selected periods.</p></div>
       <button className="secondary-btn" onClick={() => { setReport(null); generate(); }} disabled={loading}><RefreshCw size={16}/> Refresh report</button>
     </div>
-    {error && <div className="alert-error" role="alert">{error}</div>}
+    {error && <div className="alert-error" role="alert" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+      <span>{error}</span><button type="button" className="secondary-btn" onClick={() => { setError(""); generate(); }} disabled={loading}>Try again</button>
+    </div>}
+    {staffError && <div className="alert-error" role="alert" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 16 }}>
+      <span>{staffError}</span><button type="button" className="secondary-btn" onClick={() => loadStaff().catch(() => {})} disabled={staffLoading}>
+        <RefreshCw size={15}/>{staffLoading ? "Retrying…" : "Retry loading staff"}
+      </button>
+    </div>}
     <section className="panel" style={{ marginBottom: 20 }}>
       <div className="panel-heading"><div><h3>Build a report</h3><p>Choose whose recorded activities you want to review.</p></div><FileText size={20}/></div>
       <div className="form-grid">
         <div className="form-field"><label htmlFor="report-type">Report type</label><select id="report-type" value={type} onChange={(e) => { setType(e.target.value); setReport(null); }}>
           <option value="all">All IT staff</option><option value="staff">Individual staff member</option><option value="admin">My administrator activity</option>
         </select></div>
-        {type === "staff" && <div className="form-field"><label htmlFor="report-staff">IT staff member</label><select id="report-staff" value={staffId} onChange={(e) => setStaffId(e.target.value)}>
-          <option value="">Select staff member</option>{staff.map((person) => <option key={person.id} value={person.id}>{person.name || person.email}</option>)}
-        </select></div>}
+        {type === "staff" && <div className="form-field"><label htmlFor="report-staff">IT staff member</label><select id="report-staff" value={staffId} onChange={(e) => setStaffId(e.target.value)} disabled={staffLoading || !!staffError}>
+          <option value="">{staffLoading ? "Loading IT personnel…" : staffError ? "Unable to load staff" : staff.length ? "Select staff member" : "No IT personnel found"}</option>
+          {staff.map((person) => <option key={person.id || person._id} value={person.id || person._id}>{person.name || person.full_name || person.email}</option>)}
+        </select>{!staffLoading && !staffError && !staff.length && <p className="muted">No IT support personnel are currently available.</p>}</div>}
         <div className="form-field"><label htmlFor="report-from">From</label><input id="report-from" type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)}/></div>
         <div className="form-field"><label htmlFor="report-to">To</label><input id="report-to" type="date" value={to} min={from || undefined} max={today} onChange={(e) => setTo(e.target.value)}/></div>
       </div>
       <div className="modal-actions" style={{ marginTop: 18 }}>
-        <button className="primary-btn" onClick={generate} disabled={loading || (type === "staff" && !staffId)}><FileText size={16}/>{loading ? "Generating…" : "Generate report"}</button>
+        <button className="primary-btn" onClick={generate} disabled={loading || (type === "staff" && (!staffId || staffLoading || !!staffError))}><FileText size={16}/>{loading ? "Generating…" : "Generate report"}</button>
       </div>
     </section>
 
