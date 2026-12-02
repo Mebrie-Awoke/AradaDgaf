@@ -21,7 +21,7 @@ export default function ReportsPage() {
   const [error, setError] = useState("");
 
   const loadStaff = useCallback(async () => {
-    const response = await apiRequest("/v1/users/?role=support&page_size=200", { token });
+    const response = await apiRequest("/v1/users/?role=support&page=1&page_size=100", { token });
     setStaff(unwrap(response) || []);
   }, [token]);
 
