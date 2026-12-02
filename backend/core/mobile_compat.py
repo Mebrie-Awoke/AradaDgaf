@@ -344,12 +344,6 @@ class MobileLoginView(APIView):
             or not check_password(values["password"], user_doc["password"])
         ):
             raise AuthenticationFailed("Invalid username or password.")
-<<<<<<< HEAD
-        if user_doc.get("role") == "admin":
-            raise AuthenticationFailed("Administrator accounts must use the web administrator portal.")
-        if user_doc.get("role") not in {"employee", "support"}:
-=======
-
         account_status = user_doc.get("status")
         if not account_status:
             account_status = "active" if user_doc.get("is_active", True) else "suspended"
@@ -392,8 +386,10 @@ class MobileLoginView(APIView):
                 "data": {"status": "suspended"},
             }, status=status.HTTP_403_FORBIDDEN)
 
-        if user_doc.get("role") not in {"employee", "support", "admin"}:
->>>>>>> feature/e2e-registration-approval
+        if user_doc.get("role") == "admin":
+            raise AuthenticationFailed("Administrator accounts must use the web administrator portal.")
+        if user_doc.get("role") not in {"employee", "support"}:
+            raise AuthenticationFailed("This account does not have a mobile application role.")
             raise AuthenticationFailed("This account does not have a mobile application role.")
         expected_role = "employee" if user_doc["role"] == "employee" else "technician"
         if (
@@ -734,13 +730,8 @@ class MobileStartWorkView(APIView):
 
 class MobileRecordWorkView(APIView):
     def post(self, request, ticket_number):
-<<<<<<< HEAD
         if request.user.role != "support":
             raise PermissionDenied("Only registered IT support personnel can record work.")
-        serializer = MobileWorkRecordSerializer(data=normalize_payload(request.data, {
-=======
-        if request.user.role not in {"support", "admin"}:
-            raise PermissionDenied("Technician access is required.")
         payload = request.data.copy()
         if "problem_description" not in payload and "problemDescription" not in payload:
             payload["problem_description"] = payload.get("actionTaken") or payload.get("action_taken") or "Work completed"
@@ -749,7 +740,6 @@ class MobileRecordWorkView(APIView):
         if "outcome" not in payload and "resolution" in payload:
             payload["outcome"] = payload["resolution"]
         serializer = MobileWorkRecordSerializer(data=normalize_payload(payload, {
->>>>>>> feature/e2e-registration-approval
             "device_type": "deviceType",
             "serial_number": "serialNumber",
             "problem_description": "problemDescription",
