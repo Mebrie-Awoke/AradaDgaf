@@ -10,7 +10,7 @@ from .reports import ActivityReportsView
 from .views import (
     AdminAuditView, AdminRegistrationApproveView, AdminRegistrationRejectView,
     AdminRegistrationsView, DashboardView, HealthCheckView, LoginView, LogoutView,
-    NamedResourceDetailView, NamedResourcesView, NotificationDetailView,
+    AdminProfileView, NamedResourceDetailView, NamedResourcesView, NotificationDetailView,
     NotificationsView, RegistrationView, TicketAttachmentDownloadView,
     TicketAttachmentsView, TicketAuditView, TicketCommentsView,
     TicketDetailView, TicketListCreateView, UserDetailView, UsersView,
@@ -34,6 +34,7 @@ urlpatterns = [
     path("v1/auth/register/", RegistrationView.as_view(), name="register"),
     path("v1/auth/login/", LoginView.as_view(), name="login"),
     path("v1/auth/logout/", LogoutView.as_view(), name="logout"),
+    path("v1/admin/profile/", AdminProfileView.as_view(), name="admin-profile"),
     path("v1/registrations/", AdminRegistrationsView.as_view(), name="admin-registrations"),
     path("v1/registrations/<str:user_id>/approve/", AdminRegistrationApproveView.as_view(), name="admin-registration-approve"),
     path("v1/registrations/<str:user_id>/reject/", AdminRegistrationRejectView.as_view(), name="admin-registration-reject"),
