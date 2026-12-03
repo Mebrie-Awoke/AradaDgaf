@@ -34,6 +34,15 @@ export function AuthProvider({ children }) {
     return next;
   }
 
+  function updateUser(user) {
+    setSession((current) => {
+      if (!current) return current;
+      const next = { ...current, user: { ...current.user, ...user } };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
+
   async function logout() {
     const token = session?.token;
     localStorage.removeItem(STORAGE_KEY);
@@ -41,7 +50,7 @@ export function AuthProvider({ children }) {
     if (token) { try { await apiRequest("/v1/auth/logout/", { token, method: "POST" }); } catch { /* local session is already cleared */ } }
   }
 
-  const value = useMemo(() => ({ session, user: session?.user, token: session?.token, checking, login, logout }), [session, checking]);
+  const value = useMemo(() => ({ session, user: session?.user, token: session?.token, checking, login, logout, updateUser }), [session, checking]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 export const useAuth = () => useContext(AuthContext);
