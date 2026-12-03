@@ -228,3 +228,24 @@ class RegistrationRejectionSerializer(serializers.Serializer):
         error_messages={"min_length": "Rejection reason must be at least 5 characters."},
     )
 
+
+
+class AdminProfileUpdateSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=120, min_length=2, trim_whitespace=True, required=False)
+    email = serializers.EmailField(max_length=254, required=False)
+
+    def validate_email(self, value):
+        return value.lower().strip()
+
+    def validate(self, attrs):
+        if not attrs:
+            raise serializers.ValidationError("Provide a name or email to update.")
+        return attrs
+
+
+class AdminPasswordChangeSerializer(serializers.Serializer):
+    current_password = serializers.CharField(max_length=128, write_only=True, trim_whitespace=False)
+    new_password = serializers.CharField(min_length=8, max_length=128, write_only=True, trim_whitespace=False)
+
+    def validate_new_password(self, value):
+        return validate_registration_password(value)
