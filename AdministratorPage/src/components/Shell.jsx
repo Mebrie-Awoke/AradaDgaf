@@ -11,6 +11,7 @@ import {
   MoreHorizontal,
   ShieldCheck,
   UserCheck,
+  UserRound,
   Users,
   X,
 } from "lucide-react";
@@ -27,6 +28,7 @@ const links = [
   { id: "resources", label: "Departments & categories", icon: Boxes },
   { id: "audit", label: "Audit activity", icon: Activity },
   { id: "reports", label: "Activity reports", icon: FileBarChart },
+  { id: "profile", label: "My profile", icon: UserRound },
 ];
 
 const mobileBottomNavItems = [
