@@ -25,6 +25,7 @@ from .db import get_database
 from .pagination import paginate_mongo
 from .permissions import IsAdmin, can_access_ticket
 from .serializers import (
+    AdminProfileUpdateSerializer, AdminPasswordChangeSerializer,
     AttachmentMetadataSerializer, CommentSerializer, LoginSerializer,
     NamedResourceSerializer, ProvisionUserSerializer, RegistrationSerializer,
     TicketCreateSerializer, TicketUpdateSerializer, UserUpdateSerializer,
@@ -231,6 +232,65 @@ class LogoutView(APIView):
     def post(self, request):
         get_database().access_tokens.delete_one({"_id": request.auth["_id"]})
         return success({"message": "Logged out."})
+
+
+class AdminProfileView(APIView):
+    permission_classes = [IsAdmin]
+
+    def get(self, request):
+        database = get_database()
+        user = database.users.find_one({"_id": ObjectId(request.user.id)})
+        if not user:
+            raise NotFound("Administrator account not found.")
+        return success({"user": public_user(user)})
+
+    def patch(self, request):
+        serializer = AdminProfileUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        database = get_database()
+        user_id = ObjectId(request.user.id)
+        current = database.users.find_one({"_id": user_id})
+        if not current:
+            raise NotFound("Administrator account not found.")
+        updates = serializer.validated_data
+        if "email" in updates and database.users.find_one({
+            "email": updates["email"], "_id": {"$ne": user_id},
+        }):
+            raise ValidationError({"email": "This email address is already in use."})
+        changes = {
+            key: {"from": current.get(key, ""), "to": value}
+            for key, value in updates.items() if current.get(key, "") != value
+        }
+        if not changes:
+            return success({"user": public_user(current)})
+        updates["updated_at"] = now()
+        updated = database.users.find_one_and_update(
+            {"_id": user_id}, {"$set": updates}, return_document=ReturnDocument.AFTER,
+        )
+        database.admin_audit.insert_one({
+            "actor_id": user_id, "actor_email": updated.get("email"),
+            "action": "admin_profile_updated", "changes": changes, "created_at": now(),
+        })
+        return success({"user": public_user(updated)})
+
+    def post(self, request):
+        serializer = AdminPasswordChangeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        values = serializer.validated_data
+        database = get_database()
+        user_id = ObjectId(request.user.id)
+        user = database.users.find_one({"_id": user_id})
+        if not user or not check_password(values["current_password"], user.get("password", "")):
+            raise ValidationError({"current_password": "Current password is incorrect."})
+        database.users.update_one(
+            {"_id": user_id},
+            {"$set": {"password": make_password(values["new_password"]), "updated_at": now()}},
+        )
+        database.admin_audit.insert_one({
+            "actor_id": user_id, "actor_email": user.get("email"),
+            "action": "admin_password_changed", "created_at": now(),
+        })
+        return success({"message": "Password changed successfully."})
 
 
 class UsersView(APIView):
