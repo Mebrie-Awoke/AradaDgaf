@@ -1,0 +1,487 @@
+/* Arada administrator login — deliberately namespaced to avoid conflicts
+   with the dashboard styles in src/styles.css. */
+
+.arada-login-page {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 36px;
+  color: #1e2d43;
+  font-family: "DM Sans", "Segoe UI", Arial, sans-serif;
+  background:
+    radial-gradient(circle at 12% 13%, rgba(255, 255, 255, 0.68), transparent 27%),
+    linear-gradient(135deg, #eaf4ff 0%, #dbeaff 52%, #c8dcf8 100%);
+}
+
+.arada-login-page,
+.arada-login-page * {
+  box-sizing: border-box;
+}
+
+.arada-login-shell {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1.03fr 0.97fr;
+  width: min(1160px, calc(100vw - 72px));
+  height: min(660px, calc(100dvh - 72px));
+  min-height: 570px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 25px;
+  background: #fff;
+  box-shadow:
+    0 28px 75px rgba(24, 64, 116, 0.16),
+    0 5px 18px rgba(24, 64, 116, 0.06);
+}
+
+/* Blue city panel with a soft curved edge, inspired by the supplied reference. */
+.arada-login-visual {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 100%;
+  margin-right: -96px;
+  padding: 48px 132px 36px 52px;
+  overflow: hidden;
+  color: #fff;
+  background-color: #063d91;
+  background-image: url("/images/login-blue-bg.png");
+  background-size: cover;
+  background-position: 58% center;
+  clip-path: ellipse(100% 100% at 0% 50%);
+}
+
+.arada-visual-shade {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(3, 26, 75, 0.5), rgba(3, 43, 104, 0.12) 72%),
+    linear-gradient(0deg, rgba(2, 26, 72, 0.36), transparent 58%);
+}
+
+.arada-visual-topline {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 330px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.35px;
+  line-height: 1.5;
+}
+
+.arada-visual-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #48dfeb;
+  box-shadow: 0 0 0 5px rgba(72, 223, 235, 0.16);
+}
+
+.arada-visual-copy {
+  position: relative;
+  z-index: 1;
+  width: min(360px, 100%);
+  margin: auto 0;
+  padding: 20px 0;
+}
+
+.arada-visual-kicker {
+  margin-bottom: 10px;
+  color: #a9eaff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.arada-visual-copy h1 {
+  margin: 0;
+  color: #fff;
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: clamp(34px, 4vw, 48px);
+  font-weight: 800;
+  letter-spacing: -1.8px;
+  line-height: 1.1;
+}
+
+.arada-visual-copy p {
+  max-width: 315px;
+  margin: 17px 0 0;
+  color: rgba(239, 247, 255, 0.86);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.arada-visual-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: rgba(233, 244, 255, 0.72);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.05px;
+}
+
+.arada-footer-dot {
+  color: #62e7f0;
+}
+
+/* White login panel */
+.arada-login-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 40px 52px 25px 130px;
+  background: #fff;
+}
+
+.arada-login-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  width: 100%;
+}
+
+.arada-login-logo {
+  display: block;
+  width: 60px;
+  height: 60px;
+  flex: 0 0 60px;
+  object-fit: cover;
+  border-radius: 16px;
+  box-shadow: 0 5px 16px rgba(0, 77, 162, 0.13);
+}
+
+.arada-login-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #12376b;
+  line-height: 1.1;
+}
+
+.arada-login-brand-text strong {
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.arada-login-brand-text span {
+  color: #647995;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.9px;
+}
+
+.arada-login-form {
+  width: min(410px, 100%);
+  margin: 26px auto;
+}
+
+.arada-form-heading {
+  margin-bottom: 29px;
+  text-align: center;
+}
+
+.arada-form-heading h2 {
+  margin: 0;
+  color: #303844;
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: clamp(25px, 2.4vw, 31px);
+  font-weight: 750;
+  letter-spacing: -0.8px;
+}
+
+.arada-form-heading p {
+  margin: 7px 0 0;
+  color: #69778b;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.arada-login-field {
+  margin-bottom: 17px;
+}
+
+.arada-login-field label {
+  display: block;
+  margin-bottom: 7px;
+  color: #4e5d73;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.arada-login-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 49px;
+  padding: 0 13px;
+  border: 1px solid #cbd8e8;
+  border-radius: 6px;
+  color: #7f93ad;
+  background: #fff;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.arada-login-input-wrap:focus-within {
+  border-color: #1879c8;
+  box-shadow: 0 0 0 3px rgba(24, 121, 200, 0.1);
+}
+
+.arada-login-input-wrap input {
+  width: 100%;
+  min-width: 0;
+  height: 47px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: #24354d;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.arada-login-input-wrap input::placeholder {
+  color: #a0adbd;
+}
+
+/* Prevent saved browser credentials from creating a blue block in the field. */
+.arada-login-input-wrap input:-webkit-autofill,
+.arada-login-input-wrap input:-webkit-autofill:hover,
+.arada-login-input-wrap input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #24354d;
+  transition: background-color 9999s ease-out 0s;
+  box-shadow: 0 0 0 1000px #fff inset;
+}
+
+.arada-password-toggle {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: #8193aa;
+  background: transparent;
+  cursor: pointer;
+}
+
+.arada-password-toggle:hover {
+  color: #086fc1;
+  background: #edf6ff;
+}
+
+.arada-login-error {
+  margin: 2px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #ffd4d4;
+  border-radius: 7px;
+  color: #b42318;
+  background: #fff5f5;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.arada-login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 145px;
+  min-height: 46px;
+  margin: 24px auto 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 4px;
+  color: #fff;
+  background: #1269b5;
+  box-shadow: 0 5px 12px rgba(10, 83, 153, 0.2);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.arada-login-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #09569b;
+  box-shadow: 0 8px 17px rgba(10, 83, 153, 0.23);
+}
+
+.arada-login-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.arada-login-assurance {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 17px;
+  color: #8795a8;
+  font-size: 10px;
+}
+
+.arada-login-assurance svg {
+  color: #1682c8;
+}
+
+.arada-login-panel-footer {
+  color: #a0aaba;
+  font-size: 9px;
+  text-align: center;
+}
+
+/* Tablet */
+@media (max-width: 960px) and (min-width: 681px) {
+  .arada-login-page {
+    padding: 24px;
+  }
+
+  .arada-login-shell {
+    width: calc(100vw - 48px);
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .arada-login-visual {
+    margin-right: -72px;
+    padding: 38px 100px 30px 36px;
+  }
+
+  .arada-login-panel {
+    padding: 34px 30px 22px 98px;
+  }
+
+  .arada-login-logo {
+    width: 54px;
+    height: 54px;
+    flex-basis: 54px;
+  }
+}
+
+/* Mobile: stack the image and sign-in panel, keeping the same simple style. */
+@media (max-width: 680px) {
+  .arada-login-page {
+    position: fixed;
+    display: block;
+    padding: 14px;
+  }
+
+  .arada-login-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    min-height: calc(100dvh - 28px);
+    border-radius: 18px;
+  }
+
+  .arada-login-visual {
+    min-height: 205px;
+    margin: 0;
+    padding: 23px 24px 26px;
+    border-radius: 18px 18px 0 0;
+    clip-path: none;
+    background-position: center 57%;
+  }
+
+  .arada-visual-copy {
+    width: 100%;
+    margin: 27px 0 0;
+    padding: 0;
+  }
+
+  .arada-visual-kicker {
+    margin-bottom: 6px;
+    font-size: 10px;
+  }
+
+  .arada-visual-copy h1 {
+    font-size: 29px;
+  }
+
+  .arada-visual-copy p,
+  .arada-visual-footer {
+    display: none;
+  }
+
+  .arada-login-panel {
+    flex: 1;
+    justify-content: flex-start;
+    padding: 25px 24px 20px;
+  }
+
+  .arada-login-brand {
+    justify-content: flex-start;
+  }
+
+  .arada-login-logo {
+    width: 49px;
+    height: 49px;
+    flex-basis: 49px;
+    border-radius: 13px;
+  }
+
+  .arada-login-brand-text strong {
+    font-size: 12px;
+  }
+
+  .arada-login-brand-text span {
+    font-size: 9px;
+  }
+
+  .arada-login-form {
+    margin: 32px auto 28px;
+  }
+
+  .arada-form-heading h2 {
+    font-size: 25px;
+  }
+
+  .arada-login-panel-footer {
+    margin-top: auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .arada-login-visual {
+    padding-right: 19px;
+    padding-left: 19px;
+  }
+
+  .arada-login-panel {
+    padding-right: 19px;
+    padding-left: 19px;
+  }
+}
